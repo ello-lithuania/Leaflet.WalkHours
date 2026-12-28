@@ -1,0 +1,5 @@
+.leaflet-walk-hours {
+	width: auto; height: auto; padding: 1px 7px; border: 2px solid #c2410c; border-radius: 10px;
+	background: #fff; color: #222; font: 600 12px/1.4 system-ui, sans-serif; white-space: nowrap;
+	transform-origin: 0 0; translate: -50% -50%;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaflet.WalkHours demo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="Leaflet.WalkHours.css">
+<style>
+html, body { height: 100%; margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #222; }
+body { display: flex; flex-direction: column; }
+#map { flex: 1; min-height: 300px; }
+header, footer { padding: 12px 16px; }
+h1 { font-size: 20px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+label { margin-right: 14px; white-space: nowrap; }
+input[type=number] { width: 64px; }
+output { font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+<h1>Leaflet.WalkHours</h1>
+<p>Click the map to draw your own route. <button id="new">Start again</button></p>
+<p><label>Speed, km/h <input type="number" id="speed" value="4" min="0.5" step="0.5"></label>
+<label>Marker every, min <input type="number" id="interval" value="60" min="10" step="10"></label>
+<label>Rest at each marker, min <input type="number" id="restMinutes" value="10" min="0" step="5"></label>
+<label>Leave at <input type="time" id="start" value="09:00"></label></p>
+<output id="out"></output>
+</header>
+<div id="map"></div>
+<footer>Made by <a href="https://aktyviam.lt/">aktyviam.lt</a>. <a href="https://github.com/ello-lithuania/Leaflet.WalkHours">Source and docs</a>, MIT license.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="Leaflet.WalkHours.js"></script>
+<script>
+var map = L.map('map');
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19,
+	attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+var ids = ['speed', 'interval', 'restMinutes', 'start'], out = document.getElementById('out');
+var points = [[55.3075, 21.0052], [55.335, 21.026], [55.37, 21.045], [55.41, 21.066], [55.45, 21.078], [55.5, 21.093], [55.535, 21.102]];
+function options() {
+	var t = document.getElementById('start').value.split(':'), d = new Date();
+	d.setHours(+t[0] || 0, +t[1] || 0, 0, 0);
+	return {speed: +document.getElementById('speed').value, interval: +document.getElementById('interval').value,
+		restMinutes: +document.getElementById('restMinutes').value, start: d};
+}
+var walk = L.walkHours(points, options()).addTo(map);
+map.fitBounds(walk.getBounds(), {padding: [30, 30]});
+function show() {
+	L.setOptions(walk, options());
+	try { walk.setLatLngs(points); } catch (e) { out.textContent = 'Speed and interval must be above 0.'; return; }
+	var t = walk.getTotal(), a = t.arrival;
+	out.textContent = (t.metres / 1000).toFixed(1) + ' km, ' + L.WalkHours.format(t.minutes) + ' of walking, ' +
+		L.WalkHours.format(t.rest) + ' of rest, arrival at ' + a.getHours() + ':' + ('0' + a.getMinutes()).slice(-2);
+}
+ids.forEach(function (id) { document.getElementById(id).addEventListener('input', show); });
+document.getElementById('new').addEventListener('click', function () { points = []; show(); });
+map.on('click', function (e) { points.push(e.latlng); show(); });
+show();
+</script>
+</body>
+</html>
